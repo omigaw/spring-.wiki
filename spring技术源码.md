@@ -22,11 +22,27 @@
    * obtaionFreshBeanFactory
    * refreshBeanFactory
    * loadBeanDefinitions
-   * loadBeanDefinitios
    * getResources
    * getResource
-   * 
 # 四、IOC容器初始化 —— BeanDefinition载入
+   BeanDefinition的载入可以分为两个过程：首先，通过documentLoader获取得到Document对象；然后，根据Spring Bean的规则解析Documnet得到BeanDefinition。
+## 1.获取Document
+## 2.解析Document
 # 五、IOC容器初始化 —— BeanDefinition注册
+   通过Map持有BeanDefinition，BeanDefinition就在IOC容器中建立了相应的数据结构，但这些BeanDefinition还是相互独立的，还需要进行依赖注入。
 # 六、IOC容器初始化 —— BeanDefinition解析
 # 七、依赖注入过程
+   通常，我们可以通过lazy-init属性控制Bean的实例化(依赖注入)时机。
+   当lazy-init=true时，依赖注入会发生在第一次向容器获取Bean时（getBean）；当lazy-init=false时，会在容器初始化的过程中将所有的singleton bean提前进行实例化和依赖注入，因此singleton bean的依赖注入是容器初始化过程中的一部分，这也是我们常用的ApplicationContext的默认配置。
+## 一、getBean触发依赖注入
+* getBean
+   getBean方法定义在BeanFactory接口中，以DefaultListableBeanFactory为例，其基类AbstractBeanFactory中实现了getBean方法。
+* createBean
+   这个方法用来创建Bean实例，并进行一些处理。其一、创建Bean实例；其二、进行依赖注入。
+* createBeanInstance
+   createBeanInstance通过适当的实例化策略来创建一个Bean实例，这里需要注意Spring5.0的新特性：通过设置Bean创建回调来覆盖工厂方法和构造函数。
+   在这个过程中，通过默认构造方法（无参构造）是基本的实例化策略，这个策略Spring的实现中提供了两种创建Bean的方式：其一，通过JVM反射创建Bean实例；其二，通过cglib动态代理创建Bean实例。
+* populateBean
+   这里是依赖注入的核心，在这里，首先由InstantiationAwareBeanPostProcessors进行依赖注入前的处理，判断是否对Bean的Property进行注入，接下来先处理autowire的注入，这里的autowire指的是在配置文件中通过autowire="byName"或者autowire="byType"等属性配置的bean，最后处理Property属性注入。
+## 二、Bean的预实例化
+   当为Bean配置了lazy-init=false属性时，IOC容器会在初始化的时候对Bean进行预实例化，这时将会提前触发Bean的依赖注入过程，我们回到AbstractApplicationContext的refresh方法中，这里是IOC容器初始化的入口，在这个方法中我们可以看到调用了finishBeanFactoryInitialization方法，这个方法将会对非延迟加载的单例Bean进行预实例化。
