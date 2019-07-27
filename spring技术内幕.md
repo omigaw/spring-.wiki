@@ -1,3 +1,9 @@
+  Spring框架是一个分层架构，它包含一系列的功能要素并被分为大约20个模块。这些模块分为Core Container、Data Access/Integration、Web、AOP(Aspect Oriented Programming)、Instrumentation和测试部分。
+  * Data Access/Integration: JDBC、ORM、OXM、JMS、Transactions
+  * Web(MVC/Remoting):Web、Servlet、Portlet、Struts
+  * AOP:Aspects、Instrumentation
+  * Core Container:Beans、Core、Context、Expression Language
+  * Test:整合Junit
 # 一、IOC和DI
     IOC:控制反转，是Spring的核心。控制反转指的是将对象的创建交给Spring容器管理，这样做一方面有利于代码解耦，另一方面便于对bean的生命周期统一管理，也就是提取bean的一些共有属性：前置处理函数、后置处理函数、销毁等进行封装。
     DI:依赖注入。依赖注入是控制反转的实现方式，通过依赖注入给bean对象添加依赖的各种属性。
