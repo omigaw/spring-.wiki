@@ -68,5 +68,6 @@
 
 ***
 `select * from A left join B on B.name = A.name where B.name is null union all select * from B;`
+***
    尽量使用inner join，避免left join。参与联合查询的表至少为2张表，一般都存在大小之分。如果连接方式是inner join，在没有其他条件过滤的情况下MySQL会自动选择小表作为驱动表，但是left join在驱动表的选择上遵循的是左边驱动右边的原则，即left join左边的表名为驱动表。
    合理利用索引  利用小表驱动大表  巧用STRAIGHT_JOIN
