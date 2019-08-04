@@ -1,4 +1,4 @@
-# 1.EXPLAIN
+mysql教程：[https://www.w3school.com.cn/sql/sql_in.asp]
    做MySQL优化，我们要善用 EXPLAIN 查看SQL执行计划。
     * type列，连接类型，一个好的sql语句至少要达到 range 级别。杜绝出现 all 级别。
     * key列，使用到的索引名。如果没有选择索引，值是NULL。可以采取强制索引方式。
