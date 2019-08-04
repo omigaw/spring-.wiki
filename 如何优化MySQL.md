@@ -55,4 +55,18 @@
 # 15.避免隐式类型转换
    where 子句中出现column字段的类型和传入的参数类型不一致的时候发生的类型转换，建议先确定where中的参数类型。
 # 16.对于联合索引来说，要遵守最左前缀法则
-   
+   举例来说索引含有字段id,name,school,可以直接用id字段，也可以id，name这样的顺序，但是name,school都无法使用这个索引。所以在创建联合索引的时候一定要注意索引字段的顺序，常用的查询字段放在最前面。
+# 17.必要时可以使用force index来强制查询走某个索引
+   有的时候MySQL采取它认为合适的索引来检索sql语句，但是可能它所采用的索引并不是我们想要的。这时就可以采用force index来强制优化器使用我们制定的索引。
+# 18.注意范围查询语句
+   对于联合索引来说，如果存在范围查询，比如between、>、<等条件时，会造成后面的索引字段失效。
+# 19.关于JOIN优化
+   * LEFT JOIN A表为驱动表
+   * INNER JOIN MySQL 会自动找出那个数据少的表作为驱动表
+   * RIGHT JOIN B表为驱动表
+注意：MySQL中没有full join，可以用以下方式来解决
+
+***
+`select * from A left join B on B.name = A.name where B.name is null union all select * from B;`
+   尽量使用inner join，避免left join。参与联合查询的表至少为2张表，一般都存在大小之分。如果连接方式是inner join，在没有其他条件过滤的情况下MySQL会自动选择小表作为驱动表，但是left join在驱动表的选择上遵循的是左边驱动右边的原则，即left join左边的表名为驱动表。
+   合理利用索引  利用小表驱动大表  巧用STRAIGHT_JOIN
