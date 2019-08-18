@@ -13,4 +13,21 @@
 # 3. 独占锁
 ## 3.1 独占锁的获取(acquire方法)
      调用lock()方法是获取独占式锁，获取失败就将当前线程加入同步队列，成功则线程执行。而lock()方法实际上会调用AQS的**acquire()**方法。
+## 3.2 独占锁的释放(release()方法)
+     每一次锁释放后就会唤醒队列中该节点的后继节点所引用的线程，从而进一步可以佐证获得锁的过程是一个FIFO(先进先出)的过程。
      
+     总体来说:在获取同步状态时，AQS维护一同步队列，获取同步状态失败的线程会加入到队列中进行自旋；移除队列(或停止自旋)的条件是前驱节点是头结点并且成功获得了同步状态。在释放同步状态时，同步器会调用unparkSuccessor()方法唤醒后继节点。
+
+## 3.3 可中断式获取锁(acquireInterruptibly方法)
+     lock相较于synchronized有一些更方便的特性，比如能**响应中断以及超时等待等特性**。
+     可响应中断式锁可调用方法lock.lockInterruptibly();而该方法其底层会调用AQS的acquireInterruptibly方法。
+     
+## 3.4 超时等待获取锁(tryAcquireNanos()方法)
+    
+# 4.共享锁
+## 4.1 共享锁的获取(acquireShared()方法)
+     共享锁的获取方法为acquireShared.
+
+## 4.2 共享锁的释放(releaseShared()方法)
+     
+## 4.3 可中断(acquireSharedInterruptibly()方法)，超时等待(tryAcquireSharedNanos()方法)
