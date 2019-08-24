@@ -30,4 +30,24 @@
     * 开放地址法
     开放地址法不会创建链表，当关键字散列到的数组单元已经被另外一个关键字占用的时候，就会尝试在数组中寻找其他的单元，直到找到一个空的单元。探测数组空单元的方式有很多，介绍一种最简单的----线性探测法。线性探测法就是从冲突的数组单元开始，依次往后搜索空单元，如果到数组尾部，再从头开始搜索。
    ThreadLocalMap中使用开放地址法来处理散列冲突，而HashMap中使用的分离链表法。之所以采用不同的方式主要是因为：在ThreadLocalMap中的散列值分散的十分均匀，很少会出现冲突。并且ThreadLocalMap经常需要清除无用的对象，使用纯数组更加方便。
-     
+## 3.3 ThreadLocal 优化
+   * ThreadLocal的hashcode
+     threadLocal实例的hashCode是通过nextHashCode()方法实现的，该方法实际上总是用一个AtomicInteger加上0x61c88647来实现的。0x61c88647这个数是具有特殊意义的，它能够保证hash表的每个散列桶能够均匀分布，这是 `Fibonacci Hashing`。也正是能够均匀分布，所以threadLocal选择使用开放地址法来解决hash冲突的问题。
+   * 怎样确定新值插入奥哈希表中的位置
+     该操作源码为：key.threadLocalHashCode & (len-1),同hashMap和ConcurrentHashMap等容器的方式一样，利用当前key的hashcode与哈希表大小相与，因为哈希表大小总是为2的幂次方，所以相与等同于一个取模的过程，这样就可以通过key分配到具体的哈希通中去。
+   * 怎样解决"脏"Entry?
+     在set方法的for循环中寻找和当前key相同的可覆盖entry的过程中通过replaceStaleEntry方法解决脏entry的问题。
+   * 如何进行扩容？
+# 4.ThreadLocal的使用场景
+    ThreadLocal不是用来解决共享对象的多线程访问问题的，数据实质上是放在每个thread实例引用的threadLocalMap，也就是说每个不同的线程都拥有专属于自己的数据容器(threadLocalMap),彼此不影响。因此threadLocal只适用于共享对象会造成线程安全的业务场景。比如hibernate中通过threadLocal管理Session就是一个典型的案例，不同的请求线程拥有自己的session，若将session共享出去被多线程访问，必然会带来线程安全问题。
+# 5.为什么使用弱引用？
+   threadLocal存在内存泄漏的问题似乎是因为threadLocal是被弱引用修饰的。那为什么要使用弱引用呢？
+   * 如果使用弱引用
+   假设threadLocal使用的是强引用，在业务代码中执行threadLocalInstance==null操作，以清理掉threadLocal实例的目的，但是因为threadLocalMap的Entry强引用threadLocal,因此在gc的时候进行可达性分析，threadLocal依然可达，对threadLocal并不会进行垃圾回收，这样就无法真正达到业务逻辑的目的，出现逻辑错误。
+   * 如果使用弱引用
+   假设Entry弱引用threadLocal，尽管会出现内存泄露的问题，但是在threadLocal的生命周期里，都会针对key为null的脏entry进行处理。
+   从以上的分析可以看出，使用弱引用的话在threadLocal生命周期里会尽可能的保证不出现内存泄露的问题，达到安全的状态。
+# 6. threadLocal最佳实践
+   1.每次使用完ThreadLocal,都调用它的remove()方法，清除数据。
+   2.在使用线程池的情况下，没有及时清理ThreadLocal，不仅是内存泄露的问题，更严重的是可能导致业务逻辑出现问题。所以，使用ThreadLocal就跟加锁完要解锁一样，用完就清理。
+
