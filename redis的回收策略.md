@@ -1,0 +1,26 @@
+# 使用Redis有哪些好处？ 
+  * 速度快，因为数据存在内存中，类似于HashMap、HashMap的优势就是查找和操作的时间复杂度都是O(1)
+  * 支持丰富的数据类型，支持string、list、set、sorted set、hash
+  * 支持事务，操作都是原子性，所谓的原子性，所谓的原子性就是对数据的更改要么全部执行，要么全部不执行
+  * 丰富的特性:可用于缓存、消息，按key设置过期时间，过期后将自动删除
+
+# redis相比memcached有哪些优势？
+  * memcached所有的值均是简单的字符串，redis作为其替代者，支持更为丰富的数据类型
+  * redis的速度比memcached快很多
+  * redis可以持久化其数据
+
+# redis常见性能问题和解决方案：
+  * Master最好不要做任何持久化操作，如RDB内存快照和AOF日志文件
+  * 如果数据比较重要，某个Slave开启AOF备份数据，策略设置为每秒同步一次
+  * 为了主从复制的速度和连接的稳定性，Master和Slave最好在同一个局域网内
+  * 尽量避免在压力很大的主库上增加从库
+  * 主从复制不要用图状结构，用单向链表结构更为稳定，即:Master<--Slave1<--Slave2<--Slave3...
+    **这样的结构方便解决单点故障问题，实现Slave对Master的替换。如果Master挂了，可以立刻启用Slave1做Master，其他不变。**
+
+# Redis的回收策略
+  * volatile-lru:从已设置过期时间的数据集中挑选最近最少使用的数据淘汰
+  * volatile-ttl：从已设置过期时间的数据集中挑选将要过期的数据淘汰
+  * volatile-random：从已设置过期时间的数据集中任意选择数据淘汰
+  * allkeys-lru：从数据集中挑选最近最少使用的数据淘汰
+  * allkeys-random：从数据集中任意选择数据淘汰
+  * no-enviction(驱逐)：禁止驱逐数据
